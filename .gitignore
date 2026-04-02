@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.streamlit/
+*.zip
+archive/
+.claude/
+~$*
