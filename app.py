@@ -7,27 +7,45 @@ from sklearn.metrics import r2_score, mean_absolute_error
 import datetime, warnings
 warnings.filterwarnings('ignore')
 
-st.set_page_config(page_title="Delhivery Estimate", page_icon="📦", layout="centered")
+st.set_page_config(page_title="Delhivery Estimate", page_icon="D", layout="centered")
 if 'lang' not in st.session_state: st.session_state.lang = 'en'
+
+# ── SVG Icons (Lucide-style, inline) ──
+IC = {
+ 'pkg': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+ 'pin': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+ 'cal': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>',
+ 'truck': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>',
+ 'zap': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+ 'therm': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>',
+ 'drop': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>',
+ 'wind': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>',
+ 'check': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+ 'alert': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>',
+ 'arrow_r': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+ 'arrow_l': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+ 'clock': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+ 'route': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>',
+}
 
 T = {
 'en': dict(
     title='Shipment Estimate', sub='AI-powered transit time prediction',
-    section_route='ROUTE DETAILS', section_result='ESTIMATE RESULT',
-    section_weather='WEATHER CONDITIONS', section_summary='ROUTE SUMMARY',
-    fr='From', to='To', date='Ship Date', type='Service',
+    section_route='Route Details', section_result='Estimate Result',
+    section_weather='Weather Conditions', section_summary='Route Summary',
+    fr='Origin', to='Destination', date='Ship Date', type='Service',
     local='Standard', long='Express',
     btn='Calculate Estimate',
     transit_time='Transit Time', distance='Distance',
     day_label='Day', service_label='Service', route_label='Route',
     hrs='h', mins='min', km='km',
-    temp='Temp', rain='Rain', wind='Wind',
+    temp='Temperature', rain='Precipitation', wind='Wind Speed',
     clear='Clear', light_rain='Light Rain', heavy_rain='Heavy Rain',
     no_delay='No weather delays expected', minor_delay='Light rain — minor delays possible',
     major_delay='Heavy weather — delays likely',
     accuracy='Accuracy', error='Avg Error',
     same='Intrastate', diff='Interstate', weekday='Weekday', weekend='Weekend',
-    footnote='AI model trained on 144,867 Delhivery shipments + weather data',
+    footnote='AI model trained on 144,867 Delhivery shipments with integrated weather data',
     loading='Analyzing route...',
     day_names={0:'Monday',1:'Tuesday',2:'Wednesday',3:'Thursday',4:'Friday',5:'Saturday',6:'Sunday'},
 ),
@@ -35,13 +53,13 @@ T = {
     title='تقدير الشحن', sub='تنبؤ بوقت النقل مدعوم بالذكاء الاصطناعي',
     section_route='تفاصيل المسار', section_result='نتيجة التقدير',
     section_weather='حالة الطقس', section_summary='ملخص المسار',
-    fr='من', to='إلى', date='تاريخ الشحن', type='الخدمة',
+    fr='المصدر', to='الوجهة', date='تاريخ الشحن', type='الخدمة',
     local='عادي', long='سريع',
     btn='احسب التقدير',
     transit_time='وقت النقل', distance='المسافة',
     day_label='اليوم', service_label='الخدمة', route_label='المسار',
     hrs='س', mins='د', km='كم',
-    temp='الحرارة', rain='المطر', wind='الرياح',
+    temp='الحرارة', rain='الأمطار', wind='سرعة الرياح',
     clear='صافي', light_rain='مطر خفيف', heavy_rain='مطر غزير',
     no_delay='لا تأخيرات بسبب الطقس', minor_delay='أمطار خفيفة — تأخير بسيط',
     major_delay='طقس سيئ — تأخيرات محتملة',
@@ -114,21 +132,23 @@ def get_wx(state, dow):
             heavy=r['src_is_heavy_rain'],sev=r['src_weather_severity'],city=city)
     return dict(temp=32,tmin=24,precip=0,rain=0,wind=15,gust=25,trange=8,rainy=0,heavy=0,sev=.1,city=city)
 
-# ━━━ SIDEBAR ━━━
-with st.sidebar:
-    lp = st.radio("🌐", ['English','العربية'], horizontal=True,
-        index=0 if st.session_state.lang=='en' else 1, label_visibility='collapsed')
-    st.session_state.lang = 'ar' if lp=='العربية' else 'en'
+# ━━━ LANGUAGE TOGGLE (top of page) ━━━
+H = lambda s: st.markdown(s, unsafe_allow_html=True)
+H('<div class="lang-row">')
+c_left, c_right = st.columns([4, 1])
+with c_right:
+    lp = st.selectbox("lang", ['English', 'العربية'],
+        index=0 if st.session_state.lang == 'en' else 1,
+        label_visibility='collapsed')
+    st.session_state.lang = 'ar' if lp == 'العربية' else 'en'
+H('</div>')
 
-t = T[st.session_state.lang]; ar = st.session_state.lang=='ar'
+t = T[st.session_state.lang]; ar = st.session_state.lang == 'ar'
 d = 'rtl' if ar else 'ltr'; al = 'right' if ar else 'left'
 
-# ━━━ NEON COLORS ━━━
-NEON = '#00d4ff'      # cyan neon
-NEON2 = '#7b61ff'     # purple neon
-NEON_G = '#00ff88'    # green neon
-NEON_W = '#ffaa00'    # warm neon
-NEON_R = '#ff3366'    # red neon
+# ━━━ COLORS ━━━
+C_NEON = '#00d4ff'; C_NEON2 = '#7b61ff'
+C_OK = '#00ff88'; C_WRN = '#ffaa00'; C_ERR = '#ff3366'
 
 st.markdown(f"""
 <style>
@@ -137,7 +157,6 @@ st.markdown(f"""
 *{{font-family:'Inter',-apple-system,sans-serif!important}}
 #MainMenu,footer,header{{visibility:hidden}}
 
-/* ── Dark space background with grid ── */
 .stApp {{
     background: #060918;
     background-image:
@@ -148,180 +167,185 @@ st.markdown(f"""
         linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
     background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
 }}
+.main .block-container {{direction:{d};text-align:{al};max-width:680px;padding:2rem 1.2rem 3rem}}
+section[data-testid="stSidebar"]{{display:none!important}}
+[data-testid="collapsedControl"]{{display:none!important}}
 
-.main .block-container {{
-    direction:{d}; text-align:{al};
-    max-width:680px; padding:2rem 1.2rem 3rem;
-}}
-
-section[data-testid="stSidebar"] {{
-    background: #0a0d1a; border-right: 1px solid rgba(0,212,255,.15);
-}}
-section[data-testid="stSidebar"] * {{ direction:{d}; text-align:{al}; }}
-
-/* ── Floating 3D Card ── */
+/* Card */
 .card3d {{
     background: rgba(12,16,36,.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(0,212,255,.15);
-    border-radius: 16px;
-    padding: 24px;
-    margin-bottom: 20px;
-    box-shadow:
-        0 0 20px rgba(0,212,255,.05),
-        0 8px 32px rgba(0,0,0,.4),
-        inset 0 1px 0 rgba(255,255,255,.05);
-    transform: translateZ(0);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(0,212,255,.12);
+    border-radius: 16px; padding: 24px 26px; margin-bottom: 20px;
+    box-shadow: 0 0 20px rgba(0,212,255,.04), 0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.04);
     transition: border-color .3s, box-shadow .3s;
 }}
 .card3d:hover {{
-    border-color: rgba(0,212,255,.3);
-    box-shadow:
-        0 0 30px rgba(0,212,255,.08),
-        0 12px 40px rgba(0,0,0,.5),
-        inset 0 1px 0 rgba(255,255,255,.05);
+    border-color: rgba(0,212,255,.25);
+    box-shadow: 0 0 30px rgba(0,212,255,.07), 0 12px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.04);
 }}
 
-/* ── Section Header ── */
+/* Section header with icon */
 .sec-h {{
-    font-size: 11px; font-weight: 700; color: {NEON};
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; font-weight: 700; color: {C_NEON};
     text-transform: uppercase; letter-spacing: .12em;
     margin-bottom: 18px;
-    text-shadow: 0 0 20px rgba(0,212,255,.3);
+    text-shadow: 0 0 20px rgba(0,212,255,.25);
 }}
+.sec-h svg {{ color: {C_NEON}; opacity: .7; }}
 
-/* ── Title ── */
-.title-area {{ text-align: center; margin-bottom: 32px; }}
-.title-icon {{ font-size: 40px; margin-bottom: 8px; filter: drop-shadow(0 0 12px rgba(0,212,255,.4)); }}
+/* Title */
+.title-area {{ text-align: center; margin-bottom: 36px; }}
+.title-icon {{ color: {C_NEON}; margin-bottom: 12px; filter: drop-shadow(0 0 16px rgba(0,212,255,.35)); }}
+.title-icon svg {{ width: 36px; height: 36px; }}
 .title-text {{
-    font-size: 28px; font-weight: 800; color: #fff;
-    text-shadow: 0 0 30px rgba(0,212,255,.2);
-    margin: 0;
+    font-size: 26px; font-weight: 800; color: #fff;
+    text-shadow: 0 0 30px rgba(0,212,255,.15);
+    margin: 0; letter-spacing: -.01em;
 }}
-.title-sub {{
-    font-size: 14px; color: rgba(255,255,255,.45);
-    margin-top: 6px;
-}}
+.title-sub {{ font-size: 13px; color: rgba(255,255,255,.4); margin-top: 6px; letter-spacing: .01em; }}
 
-/* ── Result Card (special glow) ── */
+/* Result */
 .result-card {{
     background: rgba(12,16,36,.9);
     backdrop-filter: blur(20px);
-    border: 1px solid rgba(0,212,255,.25);
-    border-radius: 16px;
-    padding: 32px;
-    margin: 20px 0;
+    border: 1px solid rgba(0,212,255,.2);
+    border-radius: 16px; padding: 36px 32px; margin: 20px 0;
     text-align: center;
-    box-shadow:
-        0 0 40px rgba(0,212,255,.08),
-        0 0 80px rgba(123,97,255,.05),
-        0 12px 40px rgba(0,0,0,.4),
-        inset 0 1px 0 rgba(255,255,255,.06);
+    box-shadow: 0 0 50px rgba(0,212,255,.06), 0 0 100px rgba(123,97,255,.04), 0 12px 40px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05);
 }}
 .result-label {{
-    font-size: 11px; font-weight: 700; color: {NEON};
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 700; color: {C_NEON};
     text-transform: uppercase; letter-spacing: .12em;
-    text-shadow: 0 0 15px rgba(0,212,255,.4);
+    text-shadow: 0 0 15px rgba(0,212,255,.35);
 }}
+.result-label svg {{ color: {C_NEON}; opacity: .6; }}
 .result-value {{
     font-family: 'JetBrains Mono', monospace !important;
-    font-size: 48px; font-weight: 700; color: #fff;
-    text-shadow: 0 0 30px rgba(0,212,255,.3), 0 0 60px rgba(0,212,255,.1);
-    margin: 10px 0 6px;
-    line-height: 1;
+    font-size: 52px; font-weight: 700; color: #fff;
+    text-shadow: 0 0 30px rgba(0,212,255,.25), 0 0 60px rgba(0,212,255,.08);
+    margin: 12px 0 8px; line-height: 1;
 }}
-.result-unit {{
-    font-family: 'Inter', sans-serif !important;
-    font-size: 18px; font-weight: 500; color: rgba(0,212,255,.7);
-}}
+.result-unit {{ font-family: 'Inter' !important; font-size: 18px; font-weight: 500; color: rgba(0,212,255,.6); }}
 .result-route {{
-    font-size: 13px; color: rgba(255,255,255,.4);
-    margin-top: 10px;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: rgba(255,255,255,.35); margin-top: 10px;
 }}
+.result-route svg {{ color: rgba(255,255,255,.25); }}
 
-/* ── Stat Grid ── */
+/* Stat Grid */
 .stat-grid {{ display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 16px 0; }}
 .stat-box {{
-    background: rgba(255,255,255,.03);
-    border: 1px solid rgba(255,255,255,.06);
+    background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.05);
     border-radius: 12px; padding: 16px; text-align: center;
 }}
-.stat-v {{ font-size: 20px; font-weight: 700; color: {NEON}; text-shadow: 0 0 15px rgba(0,212,255,.25); }}
-.stat-l {{ font-size: 10px; color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: .08em; margin-top: 4px; }}
+.stat-v {{ font-size: 20px; font-weight: 700; color: {C_NEON}; text-shadow: 0 0 12px rgba(0,212,255,.2); }}
+.stat-l {{ font-size: 10px; color: rgba(255,255,255,.3); text-transform: uppercase; letter-spacing: .08em; margin-top: 4px; }}
 
-/* ── Weather Grid ── */
+/* Weather Grid */
 .wx-grid {{ display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }}
 .wx-box {{
-    background: rgba(255,255,255,.03);
-    border: 1px solid rgba(255,255,255,.06);
-    border-radius: 12px; padding: 16px; text-align: center;
+    background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.05);
+    border-radius: 12px; padding: 18px 12px; text-align: center;
 }}
-.wx-ic {{ font-size: 24px; margin-bottom: 4px; }}
+.wx-ic {{ color: {C_NEON}; opacity: .6; margin-bottom: 6px; }}
+.wx-ic svg {{ width: 22px; height: 22px; }}
 .wx-v {{ font-size: 16px; font-weight: 700; color: #fff; }}
-.wx-l {{ font-size: 10px; color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: .06em; margin-top: 3px; }}
+.wx-l {{ font-size: 10px; color: rgba(255,255,255,.3); text-transform: uppercase; letter-spacing: .06em; margin-top: 4px; }}
 
-/* ── Status Bar ── */
+/* Status */
 .sts {{
     display: flex; align-items: center; gap: 10px;
     padding: 12px 16px; border-radius: 10px;
     font-size: 13px; font-weight: 500; margin-top: 14px;
 }}
-.sts-ok {{ background: rgba(0,255,136,.06); color: {NEON_G}; border: 1px solid rgba(0,255,136,.15); }}
-.sts-wrn {{ background: rgba(255,170,0,.06); color: {NEON_W}; border: 1px solid rgba(255,170,0,.15); }}
-.sts-err {{ background: rgba(255,51,102,.06); color: {NEON_R}; border: 1px solid rgba(255,51,102,.15); }}
+.sts svg {{ flex-shrink: 0; }}
+.sts-ok {{ background: rgba(0,255,136,.05); color: {C_OK}; border: 1px solid rgba(0,255,136,.12); }}
+.sts-wrn {{ background: rgba(255,170,0,.05); color: {C_WRN}; border: 1px solid rgba(255,170,0,.12); }}
+.sts-err {{ background: rgba(255,51,102,.05); color: {C_ERR}; border: 1px solid rgba(255,51,102,.12); }}
 
-/* ── Summary Table ── */
+/* Summary Table */
 .stbl {{ width: 100%; border-collapse: collapse; }}
-.stbl td {{ padding: 10px 0; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,.06); }}
-.stbl td:first-child {{ color: rgba(255,255,255,.4); font-weight: 500; }}
-.stbl td:last-child {{ color: #fff; font-weight: 600; text-align: {'left' if ar else 'right'}; }}
+.stbl td {{ padding: 11px 0; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,.05); }}
+.stbl td:first-child {{ color: rgba(255,255,255,.35); font-weight: 500; }}
+.stbl td:last-child {{ color: rgba(255,255,255,.85); font-weight: 600; text-align: {'left' if ar else 'right'}; }}
 
-/* ── Button ── */
+/* Button */
 .stButton > button[kind="primary"] {{
-    background: linear-gradient(135deg, rgba(0,212,255,.15), rgba(123,97,255,.15));
-    border: 1px solid rgba(0,212,255,.3);
+    background: linear-gradient(135deg, rgba(0,212,255,.12), rgba(123,97,255,.12));
+    border: 1px solid rgba(0,212,255,.25);
     border-radius: 12px;
-    font-weight: 700; font-size: 14px; padding: 14px 28px;
-    color: {NEON}; width: 100%;
-    letter-spacing: .04em; text-transform: uppercase;
-    box-shadow: 0 0 20px rgba(0,212,255,.1);
+    font-weight: 700; font-size: 13px; padding: 14px 28px;
+    color: {C_NEON}; width: 100%;
+    letter-spacing: .06em; text-transform: uppercase;
+    box-shadow: 0 0 20px rgba(0,212,255,.08);
     transition: all .2s;
 }}
 .stButton > button[kind="primary"]:hover {{
-    background: linear-gradient(135deg, rgba(0,212,255,.25), rgba(123,97,255,.25));
-    border-color: rgba(0,212,255,.5);
-    box-shadow: 0 0 30px rgba(0,212,255,.15), 0 4px 20px rgba(0,0,0,.3);
-    transform: translateY(-2px);
-    color: #fff;
+    background: linear-gradient(135deg, rgba(0,212,255,.2), rgba(123,97,255,.2));
+    border-color: rgba(0,212,255,.45);
+    box-shadow: 0 0 30px rgba(0,212,255,.12), 0 4px 20px rgba(0,0,0,.3);
+    transform: translateY(-2px); color: #fff;
 }}
 
-/* ── Footer ── */
-.ft {{ text-align: center; padding: 20px 0; margin-top: 12px; }}
-.ft p {{ font-size: 11px; color: rgba(255,255,255,.2); margin: 0; }}
+/* Footer */
+.ft {{ text-align: center; padding: 24px 0; margin-top: 12px; }}
+.ft p {{ font-size: 11px; color: rgba(255,255,255,.18); margin: 0; letter-spacing: .02em; }}
 
-/* ── Input styling ── */
+/* Language selector styling */
+.lang-row .stSelectbox > div > div {{
+    background: rgba(0,212,255,.08) !important;
+    border: 1px solid rgba(0,212,255,.2) !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    min-height: 36px !important;
+}}
+.lang-row .stSelectbox label {{ display: none !important; }}
+
+/* Inputs */
 .stSelectbox > div > div {{
-    background: rgba(255,255,255,.04) !important;
-    border: 1px solid rgba(255,255,255,.1) !important;
+    background: rgba(255,255,255,.03) !important;
+    border: 1px solid rgba(255,255,255,.08) !important;
     border-radius: 10px !important;
-    color: #fff !important;
 }}
-.stSelectbox > div > div:hover {{
-    border-color: rgba(0,212,255,.3) !important;
-}}
+.stSelectbox > div > div:hover {{ border-color: rgba(0,212,255,.25) !important; }}
 .stDateInput > div > div {{
-    background: rgba(255,255,255,.04) !important;
-    border: 1px solid rgba(255,255,255,.1) !important;
+    background: rgba(255,255,255,.03) !important;
+    border: 1px solid rgba(255,255,255,.08) !important;
     border-radius: 10px !important;
 }}
 .stSelectbox label, .stDateInput label {{
-    color: rgba(255,255,255,.5) !important;
-    font-size: 12px !important;
-    font-weight: 600 !important;
-    text-transform: uppercase !important;
-    letter-spacing: .06em !important;
+    color: rgba(255,255,255,.4) !important;
+    font-size: 12px !important; font-weight: 600 !important;
+    text-transform: uppercase !important; letter-spacing: .06em !important;
 }}
+
+/* ── RTL for Arabic ── */
+{''.join(['''
+[data-testid="stSidebar"] .stMarkdown,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label,
+.stMarkdown, .stSelectbox, .stDateInput,
+.stSelectbox label, .stDateInput label,
+[data-testid="stMetricLabel"],
+[data-testid="stMetricValue"],
+p, h1, h2, h3, h4, span, label, td, th,
+.sec-h, .title-text, .title-sub,
+.result-label, .result-route,
+.stat-l, .wx-l, .sts, .ft p,
+.stbl td {
+    direction: rtl !important;
+    text-align: right !important;
+}
+.result-card, .title-area {
+    direction: rtl !important;
+}
+.stButton > button[kind="primary"] {
+    direction: rtl !important;
+}
+''']) if ar else ''}
 </style>
 """, unsafe_allow_html=True)
 
@@ -330,14 +354,14 @@ H = lambda s: st.markdown(s, unsafe_allow_html=True)
 # ━━━ TITLE ━━━
 H(f"""
 <div class="title-area">
-    <div class="title-icon">📦</div>
+    <div class="title-icon">{IC['pkg'].replace('width="20"','width="36"').replace('height="20"','height="36"')}</div>
     <div class="title-text">{t['title']}</div>
     <div class="title-sub">{t['sub']}</div>
 </div>
 """)
 
 # ━━━ ROUTE FORM ━━━
-H(f'<div class="card3d"><div class="sec-h">{t["section_route"]}</div>')
+H(f'<div class="card3d"><div class="sec-h">{IC["route"]} {t["section_route"]}</div>')
 c1, c2 = st.columns(2)
 with c1: src = st.selectbox(t['fr'], states, index=states.index('Maharashtra') if 'Maharashtra' in states else 0)
 with c2: dst = st.selectbox(t['to'], states, index=states.index('Karnataka') if 'Karnataka' in states else 0)
@@ -346,8 +370,7 @@ with c1: ship_date = st.date_input(t['date'], value=datetime.date(2018,9,20), mi
 with c2: rtype = st.selectbox(t['type'], [t['local'], t['long']])
 H('</div>')
 
-# ━━━ BUTTON ━━━
-clicked = st.button(f"⚡ {t['btn']}", type='primary', use_container_width=True)
+clicked = st.button(t['btn'], type='primary', use_container_width=True)
 
 # ━━━ RESULTS ━━━
 if clicked:
@@ -387,62 +410,59 @@ if clicked:
         tdisp = f'{int(pred)}<span class="result-unit">{t["mins"]}</span>'
     day_name = t['day_names'][dow]
 
-    # ── RESULT ──
     H(f"""
     <div class="result-card">
-        <div class="result-label">{t['transit_time']}</div>
+        <div class="result-label">{IC['clock']} {t['transit_time']}</div>
         <div class="result-value">{tdisp}</div>
-        <div class="result-route">{src} → {dst}  ·  {day_name}, {ship_date.strftime('%d %b %Y')}</div>
+        <div class="result-route">{IC['pin']} {src} &nbsp;{IC['arrow_l'] if ar else IC['arrow_r']}&nbsp; {dst} &nbsp;&middot;&nbsp; {day_name}, {ship_date.strftime('%d %b %Y')}</div>
     </div>
     """)
 
-    # ── STATS ──
     H(f"""
     <div class="stat-grid">
         <div class="stat-box"><div class="stat-v">{od:.0f} {t['km']}</div><div class="stat-l">{t['distance']}</div></div>
         <div class="stat-box"><div class="stat-v">{r2*100:.0f}%</div><div class="stat-l">{t['accuracy']}</div></div>
-        <div class="stat-box"><div class="stat-v">±{mae:.0f}{t['mins']}</div><div class="stat-l">{t['error']}</div></div>
+        <div class="stat-box"><div class="stat-v">&pm;{mae:.0f} {t['mins']}</div><div class="stat-l">{t['error']}</div></div>
     </div>
     """)
 
-    # ── WEATHER ──
-    if ws['rain']>10: wi='🌧'; wl=t['heavy_rain']
-    elif ws['rain']>1: wi='🌦'; wl=t['light_rain']
-    else: wi='☀️'; wl=t['clear']
+    # Weather
+    if ws['rain']>10: wl=t['heavy_rain']
+    elif ws['rain']>1: wl=t['light_rain']
+    else: wl=t['clear']
 
-    if ws['sev']>.4: sc='sts-err'; sm=t['major_delay']
-    elif ws['rain']>1: sc='sts-wrn'; sm=t['minor_delay']
-    else: sc='sts-ok'; sm=t['no_delay']
+    if ws['sev']>.4: sc='sts-err'; sm=t['major_delay']; si=IC['alert']
+    elif ws['rain']>1: sc='sts-wrn'; sm=t['minor_delay']; si=IC['alert']
+    else: sc='sts-ok'; sm=t['no_delay']; si=IC['check']
 
     H(f"""
     <div class="card3d">
-        <div class="sec-h">{t['section_weather']} — {ws['city']}</div>
+        <div class="sec-h">{IC['wind']} {t['section_weather']} — {ws['city']}</div>
         <div class="wx-grid">
-            <div class="wx-box"><div class="wx-ic">🌡</div><div class="wx-v">{ws['temp']:.0f}°C</div><div class="wx-l">{t['temp']}</div></div>
-            <div class="wx-box"><div class="wx-ic">{wi}</div><div class="wx-v">{ws['rain']:.1f}mm</div><div class="wx-l">{wl}</div></div>
-            <div class="wx-box"><div class="wx-ic">💨</div><div class="wx-v">{ws['wind']:.0f}km/h</div><div class="wx-l">{t['wind']}</div></div>
+            <div class="wx-box"><div class="wx-ic">{IC['therm']}</div><div class="wx-v">{ws['temp']:.0f}&deg;C</div><div class="wx-l">{t['temp']}</div></div>
+            <div class="wx-box"><div class="wx-ic">{IC['drop']}</div><div class="wx-v">{ws['rain']:.1f} mm</div><div class="wx-l">{wl}</div></div>
+            <div class="wx-box"><div class="wx-ic">{IC['wind']}</div><div class="wx-v">{ws['wind']:.0f} km/h</div><div class="wx-l">{t['wind']}</div></div>
         </div>
-        <div class="sts {sc}">{'✓' if sc=='sts-ok' else '⚠'} {sm}</div>
+        <div class="sts {sc}">{si} {sm}</div>
     </div>
     """)
 
-    # ── SUMMARY ──
+    # Summary
     ss = t['same'] if same else t['diff']
     wk = t['weekend'] if is_wk else t['weekday']
     svc = t['local'] if renc==0 else t['long']
 
     H(f"""
     <div class="card3d">
-        <div class="sec-h">{t['section_summary']}</div>
+        <div class="sec-h">{IC['route']} {t['section_summary']}</div>
         <table class="stbl">
-            <tr><td>{t['route_label']}</td><td>{src} → {dst}</td></tr>
+            <tr><td>{t['route_label']}</td><td>{src} {'&larr;' if ar else '&rarr;'} {dst}</td></tr>
             <tr><td>{t['distance']}</td><td>{od:.0f} {t['km']}</td></tr>
-            <tr><td>{t['day_label']}</td><td>{day_name} · {wk}</td></tr>
+            <tr><td>{t['day_label']}</td><td>{day_name} &middot; {wk}</td></tr>
             <tr><td>{t['service_label']}</td><td>{svc}</td></tr>
             <tr><td>{t['accuracy']}</td><td>{r2*100:.0f}%</td></tr>
         </table>
     </div>
     """)
 
-# ━━━ FOOTER ━━━
 H(f'<div class="ft"><p>{t["footnote"]}</p></div>')
