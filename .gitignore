@@ -5,3 +5,13 @@ __pycache__/
 archive/
 .claude/
 ~$*
+
+# Large model file (regenerate with: python model/train_model.py)
+model/saved/model.pkl
+
+# PDFs and docs
+*.pdf
+*.docx
+
+# Misc
+code .txt

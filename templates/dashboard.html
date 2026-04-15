@@ -1,0 +1,76 @@
+{% extends "base_manager.html" %}
+{% block title %}Analytics Dashboard{% endblock %}
+{% block head %}
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="layout layout--wide">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="page-header-text">
+            <h1>Analytics Dashboard</h1>
+            <p>Model performance, feature analysis, and prediction accuracy</p>
+        </div>
+        <div class="page-header-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+            Model Analytics
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="dash-loading" class="dash-loading">
+        <span class="spinner"></span> Loading data...
+    </div>
+
+    <div id="dash-content" style="display:none;">
+
+        <!-- 1. Performance Comparison -->
+        <div class="card">
+            <div class="card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+                Model Performance: Before vs After Tuning
+            </div>
+            <div class="dash-metrics" id="metrics-cards"></div>
+            <div id="chart-performance" class="chart-box"></div>
+            <div class="card-note" id="best-params"></div>
+        </div>
+
+        <!-- 2. Feature Importance -->
+        <div class="card">
+            <div class="card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                Feature Importance (Top 15)
+            </div>
+            <div id="chart-features" class="chart-box chart-box--tall"></div>
+        </div>
+
+        <!-- 3. Predicted vs Actual -->
+        <div class="card">
+            <div class="card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                Predicted vs Actual Delivery Time
+            </div>
+            <div id="chart-scatter" class="chart-box"></div>
+        </div>
+
+        <!-- 4. Distributions -->
+        <div class="card-pair">
+            <div class="card">
+                <div class="card-title">Delivery Time Distribution</div>
+                <div id="chart-dist" class="chart-box chart-box--short"></div>
+            </div>
+            <div class="card">
+                <div class="card-title">Prediction Error Distribution</div>
+                <div id="chart-error" class="chart-box chart-box--short"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

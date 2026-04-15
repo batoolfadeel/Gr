@@ -1,0 +1,172 @@
+{% extends "base_manager.html" %}
+{% block title %}Prediction Tool{% endblock %}
+
+{% block content %}
+<div class="layout">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="page-header-text">
+            <h1>Delivery Time Prediction System</h1>
+            <p>Estimate transit time based on route, date, and weather conditions</p>
+        </div>
+        <div class="page-header-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Random Forest Model
+        </div>
+    </div>
+
+    <!-- Input Card -->
+    <div class="card" id="input-card">
+        <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+            Route Configuration
+        </div>
+        <form id="predict-form">
+            <div class="field-grid">
+                <div class="field">
+                    <label for="origin">From</label>
+                    <select id="origin" name="origin" required>
+                        {% for s in states %}
+                        <option value="{{ s }}" {% if s == 'Maharashtra' %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="destination">To</label>
+                    <select id="destination" name="destination" required>
+                        {% for s in states %}
+                        <option value="{{ s }}" {% if s == 'Karnataka' %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="date">Ship Date</label>
+                    <select id="date" name="date" required>
+                        {% for d in real_dates %}
+                        <option value="{{ d }}" {% if d == '2018-09-20' %}selected{% endif %}>{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="service">Service Type</label>
+                    <select id="service" name="service" required>
+                        <option value="0">Carting (Standard)</option>
+                        <option value="1">FTL (Full Truck Load)</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn-primary" id="btn-predict">
+                <span class="btn-text">Get Estimate</span>
+                <span class="btn-loading" style="display:none;">
+                    <span class="spinner"></span>
+                    Analyzing...
+                </span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Results (hidden until prediction) -->
+    <div id="results" style="display:none;">
+
+        <!-- Main Result -->
+        <div class="result-banner">
+            <div class="result-banner-left">
+                <div class="result-label">Estimated Delivery Time</div>
+                <div class="result-value" id="result-time"></div>
+                <div class="result-sub" id="result-route"></div>
+            </div>
+            <div class="result-banner-right">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+        </div>
+
+        <!-- Info Cards Row -->
+        <div class="info-row">
+            <div class="info-card">
+                <div class="info-card-icon info-card-icon--blue">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+                </div>
+                <div class="info-card-body">
+                    <div class="info-card-value" id="stat-distance">--</div>
+                    <div class="info-card-label">Distance</div>
+                </div>
+            </div>
+            <div class="info-card">
+                <div class="info-card-icon info-card-icon--amber" id="weather-icon-wrap">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+                </div>
+                <div class="info-card-body">
+                    <div class="info-card-value" id="stat-weather">--</div>
+                    <div class="info-card-label">Weather</div>
+                </div>
+            </div>
+            <div class="info-card">
+                <div class="info-card-icon info-card-icon--green">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="info-card-body">
+                    <div class="info-card-value" id="stat-accuracy">--</div>
+                    <div class="info-card-label">Accuracy (R<sup>2</sup>)</div>
+                </div>
+            </div>
+            <div class="info-card">
+                <div class="info-card-icon info-card-icon--slate">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+                </div>
+                <div class="info-card-body">
+                    <div class="info-card-value" id="stat-error">--</div>
+                    <div class="info-card-label">Error Margin (MAE)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weather + Summary side by side -->
+        <div class="detail-row">
+            <!-- Weather details -->
+            <div class="card card--half">
+                <div class="card-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+                    Weather Details
+                    <span class="card-title-tag" id="weather-city"></span>
+                </div>
+                <div class="wx-row">
+                    <div class="wx-item">
+                        <span class="wx-item-label">Temperature</span>
+                        <span class="wx-item-value" id="wx-temp">--</span>
+                    </div>
+                    <div class="wx-item">
+                        <span class="wx-item-label">Rainfall</span>
+                        <span class="wx-item-value" id="wx-rain">--</span>
+                    </div>
+                    <div class="wx-item">
+                        <span class="wx-item-label">Wind Speed</span>
+                        <span class="wx-item-value" id="wx-wind">--</span>
+                    </div>
+                </div>
+                <div class="wx-alert" id="weather-alert"></div>
+            </div>
+
+            <!-- Route summary -->
+            <div class="card card--half">
+                <div class="card-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    Route Summary
+                </div>
+                <table class="summary-tbl">
+                    <tr><td>Route</td><td id="sum-route">--</td></tr>
+                    <tr><td>Distance</td><td id="sum-distance">--</td></tr>
+                    <tr><td>Day</td><td id="sum-day">--</td></tr>
+                    <tr><td>Service</td><td id="sum-service">--</td></tr>
+                    <tr><td>Accuracy</td><td id="sum-accuracy">--</td></tr>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}
