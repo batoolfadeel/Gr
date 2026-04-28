@@ -82,12 +82,12 @@ function showResult(d) {
     const riskIcon = document.getElementById('cust-risk-icon');
     riskEl.textContent = d.risk_level || '--';
     riskIcon.className = 'info-card-icon';
-    if (d.risk_level === 'High Risk') {
+    if (d.risk_level === 'Red Level') {
         riskIcon.classList.add('info-card-icon--amber');
-    } else if (d.risk_level === 'Medium Risk') {
+    } else if (d.risk_level === 'Amber Level') {
         riskIcon.classList.add('info-card-icon--amber');
-    } else if (d.risk_level === 'Low Risk') {
-        riskIcon.classList.add('info-card-icon--blue');
+    } else if (d.risk_level === 'Green Level') {
+        riskIcon.classList.add('info-card-icon--green');
     } else {
         riskIcon.classList.add('info-card-icon--green');
     }

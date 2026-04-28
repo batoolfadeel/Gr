@@ -50,8 +50,11 @@ WEATHER_BY_STATE = generate_weather_by_state()
 # ── User credentials ──
 USERS = {
     'manager':  {'password': 'manager123',  'role': 'manager',  'name': 'Operations Manager'},
-    'driver':   {'password': 'driver123',   'role': 'driver',   'name': 'Ahmed Al-Farsi'},
-    'customer': {'password': 'customer123', 'role': 'customer', 'name': 'Customer'},
+    'ahmed':    {'password': 'driver123',   'role': 'driver',   'name': 'Ahmed Al-Farsi'},
+    'ravi':     {'password': 'driver123',   'role': 'driver',   'name': 'Ravi Sharma'},
+    'suresh':   {'password': 'driver123',   'role': 'driver',   'name': 'Suresh Patel'},
+    'deepak':   {'password': 'driver123',   'role': 'driver',   'name': 'Deepak Kumar'},
+    'vikram':   {'password': 'driver123',   'role': 'driver',   'name': 'Vikram Singh'},
 }
 
 CITY_MAP = {
@@ -142,14 +145,16 @@ def get_route_distance(src, dst, route_type):
 
 @app.route('/')
 def home():
-    if 'role' in session:
+    if 'role' in session and session['role'] in ('manager', 'driver'):
         return redirect(url_for(session['role']))
     return render_template('home.html')
 
 
 @app.route('/login/<role>', methods=['GET', 'POST'])
 def login(role):
-    if role not in ('manager', 'driver', 'customer'):
+    if role == 'customer':
+        return redirect(url_for('customer'))
+    if role not in ('manager', 'driver'):
         return redirect(url_for('home'))
 
     error = None
@@ -211,17 +216,8 @@ def api_manager_data():
     })
 
 
-@app.route('/api/manager/assign-plan', methods=['POST'])
-@require_role('manager')
-def assign_plan():
-    data = request.get_json()
-    ship_id = data.get('tracking_id')
-    plan = data.get('plan')
-    for s in SHIPMENTS:
-        if s['tracking_id'] == ship_id:
-            s['selected_plan'] = plan
-            return jsonify({'ok': True, 'tracking_id': ship_id, 'plan': plan})
-    return jsonify({'ok': False, 'error': 'Shipment not found'}), 404
+    # Plan assignment is automatic — derived from risk level.
+    # No manual override endpoint.
 
 
 # =============================================
@@ -237,7 +233,8 @@ def driver():
 @app.route('/api/driver/tasks')
 @require_role('driver')
 def api_driver_tasks():
-    driver_name = request.args.get('driver', session.get('display_name', 'Ahmed Al-Farsi'))
+    # Locked to logged-in driver — no selection, no override
+    driver_name = session.get('display_name', '')
     tasks = []
     for s in SHIPMENTS:
         if s['driver'] == driver_name and s['status'] in ('in_transit', 'delayed', 'pending'):
@@ -257,8 +254,7 @@ def api_driver_tasks():
                 'real_date': s['real_date'],
                 'weather': s['weather'],
             })
-    drivers = sorted(set(s['driver'] for s in SHIPMENTS))
-    return jsonify({'tasks': tasks, 'drivers': drivers, 'current_driver': driver_name})
+    return jsonify({'tasks': tasks, 'driver': driver_name})
 
 
 # =============================================
@@ -266,13 +262,11 @@ def api_driver_tasks():
 # =============================================
 
 @app.route('/customer')
-@require_role('customer')
 def customer():
-    return render_template('customer.html', user=session)
+    return render_template('customer.html')
 
 
 @app.route('/api/customer/track', methods=['POST'])
-@require_role('customer')
 def customer_track():
     data = request.get_json()
     tid = data.get('tracking_id', '').strip().upper()

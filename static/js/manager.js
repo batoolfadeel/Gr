@@ -207,16 +207,16 @@ function renderDash1() {
     const s = DATA.stats;
 
     document.getElementById('plan-kpis').innerHTML =
-        mc(I.planA, s.plan_a_count, 'Plan A', 'Moderate adjustment', '#3b6cf5') +
-        mc(I.planB, s.plan_b_count, 'Plan B', 'Major intervention', '#f59e0b') +
-        mc(I.noPlan, s.no_plan_count, 'No Plan Needed', 'Normal delivery', '#10b981') +
-        mc(I.total, s.total, 'Total Shipments', 'All records', '#64748b');
+        mc(I.noPlan, s.no_plan_count, 'No Plan', 'On Time delivery', '#64748b') +
+        mc(I.planA, s.green_level_count, 'Green Plan', 'Minor adjustment', '#10b981') +
+        mc(I.med, s.amber_level_count, 'Amber Plan', 'Reroute / buffer', '#d97706') +
+        mc(I.high, s.red_level_count, 'Red Plan', 'Reschedule / urgent', '#ef4444');
 
     document.getElementById('risk-kpis').innerHTML =
         mc(I.onTime, s.on_time, 'On Time', '\u2264 0 min delay', '#10b981') +
-        mc(I.low, s.low_risk, 'Low Risk', '\u2264 30 min delay', '#3b6cf5') +
-        mc(I.med, s.medium_risk, 'Medium Risk', '\u2264 60 min delay', '#f59e0b') +
-        mc(I.high, s.high_risk, 'High Risk', '> 60 min delay', '#ef4444');
+        mc(I.low, s.green_risk, 'Green Level', '\u2264 30 min delay', '#10b981') +
+        mc(I.med, s.amber_risk, 'Amber Level', '\u2264 60 min delay', '#d97706') +
+        mc(I.high, s.red_risk, 'Red Level', '> 60 min delay', '#ef4444');
 
     // Weather table — paginated
     const weatherRows = DATA.weather_by_state.map(w => {
@@ -235,9 +235,9 @@ function renderDash1() {
 
     // Comparison table — paginated
     const compRows = DATA.shipments.map(s => {
-        const planBadge = s.recommended_plan === 'B' ? 'badge--red' : s.recommended_plan === 'A' ? 'badge--amber' : 'badge--green';
-        const planLabel = s.recommended_plan === 'none' ? 'Normal' : 'Plan ' + s.recommended_plan;
-        const riskBadge = s.risk_level === 'High Risk' ? 'badge--red' : s.risk_level === 'Medium Risk' ? 'badge--amber' : s.risk_level === 'Low Risk' ? 'badge--blue' : 'badge--green';
+        const planBadge = s.recommended_plan === 'Red' ? 'badge--red' : s.recommended_plan === 'Amber' ? 'badge--amber-solid' : s.recommended_plan === 'Green' ? 'badge--green' : 'badge--gray';
+        const planLabel = s.recommended_plan === 'none' ? 'No Plan' : s.recommended_plan + ' Plan';
+        const riskBadge = s.risk_level === 'Red Level' ? 'badge--red' : s.risk_level === 'Amber Level' ? 'badge--amber-solid' : s.risk_level === 'Green Level' ? 'badge--green' : 'badge--green';
         return `<tr>
             <td><code>${s.tracking_id}</code></td>
             <td>${s.origin} \u2192 ${s.destination}</td>
@@ -253,22 +253,23 @@ function renderDash1() {
 
     // Plan distribution donut
     donutChart('chart-plan', [
-        { label: 'Plan A', value: s.plan_a_count, color: '#3b6cf5' },
-        { label: 'Plan B', value: s.plan_b_count, color: '#f59e0b' },
-        { label: 'No Plan', value: s.no_plan_count, color: '#10b981' },
+        { label: 'No Plan', value: s.no_plan_count, color: '#94a3b8' },
+        { label: 'Green Plan', value: s.green_level_count, color: '#10b981' },
+        { label: 'Amber Plan', value: s.amber_level_count, color: '#d97706' },
+        { label: 'Red Plan', value: s.red_level_count, color: '#ef4444' },
     ], 'Total');
 
-    // Risk breakdown bars
+    // Risk breakdown bars (low to high)
     hBarChart('chart-risk', [
         { label: 'On Time', value: s.on_time, color: '#10b981' },
-        { label: 'Low Risk', value: s.low_risk, color: '#3b6cf5' },
-        { label: 'Medium Risk', value: s.medium_risk, color: '#f59e0b' },
-        { label: 'High Risk', value: s.high_risk, color: '#ef4444' },
+        { label: 'Green Level', value: s.green_risk, color: '#10b981' },
+        { label: 'Amber Level', value: s.amber_risk, color: '#d97706' },
+        { label: 'Red Level', value: s.red_risk, color: '#ef4444' },
     ]);
 
     // Quick Insights (derived from existing data)
     const rainyStates = DATA.weather_by_state.filter(w => w.condition !== 'Clear');
-    const highRiskShipments = DATA.shipments.filter(s => s.risk_level === 'High Risk');
+    const redShipments = DATA.shipments.filter(s => s.risk_level === 'Red Level');
     const delayedShipments = DATA.shipments.filter(s => s.status === 'delayed');
     const avgDelay = DATA.shipments.length > 0
         ? Math.round(DATA.shipments.reduce((a, b) => a + b.delay_diff, 0) / DATA.shipments.length)
@@ -287,7 +288,7 @@ function renderDash1() {
             </div>
             <div class="insight-item">
                 <div class="insight-dot insight-dot--red"></div>
-                <div class="insight-text">${highRiskShipments.length} shipments classified as High Risk (&gt; 60 min delay)</div>
+                <div class="insight-text">${redShipments.length} shipments classified as Red Level (&gt; 60 min delay)</div>
             </div>
             <div class="insight-item">
                 <div class="insight-dot insight-dot--amber"></div>
@@ -353,52 +354,32 @@ function renderDash2() {
     progressRing('chart-delivery', st.delivered, st.total, '#10b981', 'Delivered');
 }
 
-/* ── Assign Plans — paginated ── */
+/* ── Plan Details — read-only, derived from risk ── */
 function renderAssign() {
-    const assignRows = DATA.shipments
-        .filter(s => s.status !== 'delivered')
-        .map(s => {
-            const recLabel = s.recommended_plan === 'none' ? 'Normal' : 'Plan ' + s.recommended_plan;
-            const recBadge = s.recommended_plan === 'B' ? 'badge--red' : s.recommended_plan === 'A' ? 'badge--amber' : 'badge--green';
-            const selNone = s.selected_plan === 'none' ? 'selected' : '';
-            const selA = s.selected_plan === 'A' ? 'selected' : '';
-            const selB = s.selected_plan === 'B' ? 'selected' : '';
-            return `<tr>
-                <td><code>${s.tracking_id}</code></td>
-                <td style="font-size:12px">${s.origin} \u2192 ${s.destination}</td>
-                <td><span class="badge ${s.weather.condition === 'Heavy Rain' ? 'badge--red' : s.weather.condition === 'Light Rain' ? 'badge--amber' : 'badge--green'}">${s.weather.condition}</span></td>
-                <td class="text-right mono" style="font-weight:600">${s.delay_diff > 0 ? '+' : ''}${s.delay_diff}m</td>
-                <td><span class="badge ${recBadge}">${recLabel}</span></td>
-                <td>
-                    <div class="plan-btn-group">
-                        <button class="plan-btn ${selNone}" onclick="assignPlan('${s.tracking_id}','none',this)">Normal</button>
-                        <button class="plan-btn ${selA}" onclick="assignPlan('${s.tracking_id}','A',this)">Plan A</button>
-                        <button class="plan-btn ${selB}" onclick="assignPlan('${s.tracking_id}','B',this)">Plan B</button>
-                    </div>
-                </td>
-            </tr>`;
-        });
+    const assignRows = DATA.shipments.map(s => {
+        const riskBadge = s.risk_level === 'Red Level' ? 'badge--red' :
+                          s.risk_level === 'Amber Level' ? 'badge--amber-solid' :
+                          s.risk_level === 'Green Level' ? 'badge--green' : 'badge--green';
+
+        const planLabel = s.selected_plan === 'none' ? 'No Plan' : s.selected_plan + ' Plan';
+        const planBadge = s.selected_plan === 'Red' ? 'badge--red' :
+                          s.selected_plan === 'Amber' ? 'badge--amber-solid' :
+                          s.selected_plan === 'Green' ? 'badge--green' : 'badge--gray';
+
+        return `<tr>
+            <td><code>${s.tracking_id}</code></td>
+            <td style="font-size:12px">${s.origin} \u2192 ${s.destination}</td>
+            <td><span class="badge ${s.weather.condition === 'Heavy Rain' ? 'badge--red' : s.weather.condition === 'Light Rain' ? 'badge--amber' : 'badge--green'}">${s.weather.condition}</span></td>
+            <td class="text-right mono" style="font-weight:600">${s.delay_diff > 0 ? '+' : ''}${s.delay_diff}m</td>
+            <td><span class="badge ${riskBadge}">${s.risk_level}</span></td>
+            <td><span class="badge ${planBadge}">${planLabel}</span></td>
+        </tr>`;
+    });
 
     if (assignRows.length === 0) {
-        document.querySelector('#assign-table tbody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">All shipments have been delivered.</td></tr>';
+        document.querySelector('#assign-table tbody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">No shipments.</td></tr>';
         document.getElementById('pg-assign').innerHTML = '';
         return;
     }
     paginate('assign-table', 'pg-assign', assignRows);
-}
-
-async function assignPlan(trackingId, plan, btn) {
-    const group = btn.parentElement;
-    group.querySelectorAll('.plan-btn').forEach(b => b.classList.remove('selected'));
-    btn.classList.add('selected');
-
-    try {
-        await fetch('/api/manager/assign-plan', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ tracking_id: trackingId, plan }),
-        });
-    } catch (e) {
-        // silent
-    }
 }

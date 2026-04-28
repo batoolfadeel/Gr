@@ -41,6 +41,7 @@ function render(data) {
     document.getElementById('dash-loading').style.display = 'none';
     document.getElementById('dash-content').style.display = 'block';
 
+    heroKPIs(data);
     metricsCards(data);
     perfChart(data);
     featChart(data);
@@ -48,6 +49,41 @@ function render(data) {
     distChart(data);
     errorChart(data);
     paramsNote(data);
+}
+
+function heroKPIs(data) {
+    const a = data.metrics_after;
+    const el = document.getElementById('hero-kpis');
+    el.innerHTML = `
+        <div class="a-kpi">
+            <div class="a-kpi-icon" style="background:rgba(16,185,129,0.08);color:#10b981;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div class="a-kpi-val">${(a.R2 * 100).toFixed(1)}%</div>
+            <div class="a-kpi-label">R\u00B2 Accuracy</div>
+        </div>
+        <div class="a-kpi">
+            <div class="a-kpi-icon" style="background:rgba(59,108,245,0.08);color:#3b6cf5;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+            </div>
+            <div class="a-kpi-val">\u00B1${a.MAE} min</div>
+            <div class="a-kpi-label">Mean Error</div>
+        </div>
+        <div class="a-kpi">
+            <div class="a-kpi-icon" style="background:rgba(124,58,237,0.08);color:#7c3aed;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+            </div>
+            <div class="a-kpi-val">${data.dataset_size.toLocaleString()}</div>
+            <div class="a-kpi-label">Shipments Trained</div>
+        </div>
+        <div class="a-kpi">
+            <div class="a-kpi-icon" style="background:rgba(245,158,11,0.08);color:#f59e0b;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div class="a-kpi-val">${data.feature_importances.length}</div>
+            <div class="a-kpi-label">Features Used</div>
+        </div>
+    `;
 }
 
 function metricsCards(data) {
@@ -78,7 +114,7 @@ function metricsCards(data) {
         </div>`;
     }
     el.innerHTML = h;
-    el.style.gridTemplateColumns = 'repeat(6, 1fr)';
+    el.classList.add('dash-metrics--pairs');
 }
 
 function perfChart(data) {

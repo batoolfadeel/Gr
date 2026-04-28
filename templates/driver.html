@@ -14,14 +14,6 @@
         </div>
     </div>
 
-    <!-- Driver selector -->
-    <div class="card" style="padding:16px 20px;">
-        <div style="display:flex;align-items:center;gap:12px;">
-            <label for="driver-select" style="font-size:13px;font-weight:600;color:var(--text-secondary);white-space:nowrap;">Driver:</label>
-            <select id="driver-select" class="driver-select"></select>
-        </div>
-    </div>
-
     <div id="driver-loading" class="dash-loading"><span class="spinner"></span> Loading tasks...</div>
 
     <div id="driver-empty" style="display:none;text-align:center;padding:48px 20px;color:var(--text-muted);font-size:14px;">
@@ -29,6 +21,7 @@
     </div>
 
     <div id="driver-tasks"></div>
+    <div class="driver-pg" id="driver-pg"></div>
 </div>
 {% endblock %}
 

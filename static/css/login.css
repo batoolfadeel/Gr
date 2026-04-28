@@ -435,59 +435,251 @@ body {
     }
 }
 
+/* ══════════════════════════════════════════
+   MOBILE: Native app feel
+   ══════════════════════════════════════════ */
 @media (max-width: 700px) {
     .login-body {
         flex-direction: column;
+        min-height: 100vh;
+        min-height: 100dvh;
+        background: #f7f7f8;
     }
 
+    /* ── Branded header: compact strip ── */
     .login-panel {
         width: 100%;
         min-height: auto;
-        padding: 48px 28px 36px;
+        padding: 32px 24px 28px;
+        justify-content: flex-start;
     }
 
+    .login-panel-content { animation: none; }
+    .login-panel-footer { display: none; }
+    .orb { display: none; }
+    .login-panel::before { opacity: 0.25; }
+
+    .login-panel-logo {
+        margin-bottom: 14px;
+        font-size: 13px;
+        gap: 8px;
+    }
+
+    .login-panel-logo svg { width: 22px; height: 22px; }
+
     .login-panel-heading {
-        font-size: 24px;
+        font-size: 21px;
+        margin-bottom: 6px;
+        line-height: 1.2;
     }
 
     .login-panel-sub {
-        font-size: 13px;
+        font-size: 12px;
+        line-height: 1.4;
+        max-width: 280px;
+        opacity: 0.65;
     }
 
-    .login-panel-footer {
-        display: none;
-    }
-
-    .orb { display: none; }
-
+    /* ── Form area: pull up, no gap ── */
     .login-main {
-        padding: 36px 28px 48px;
+        flex: 1;
+        padding: 0 20px 32px;
+        margin-top: -16px;
+        background: #f7f7f8;
+        border-radius: 16px 16px 0 0;
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
     }
 
+    /* Back link: tiny, top-left */
     .login-back {
         position: static;
-        margin-bottom: 28px;
+        display: inline-flex;
+        margin: 16px 0 0;
+        font-size: 12px;
+        color: #9ca3af;
+        align-self: flex-start;
     }
 
+    .login-back svg { width: 14px; height: 14px; }
+
+    /* ── Form block: unified container ── */
+    .login-form-area {
+        max-width: 100%;
+        animation: none;
+        background: #fff;
+        border-radius: 16px;
+        padding: 24px 20px 28px;
+        margin-top: 16px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.03);
+    }
+
+    /* Icon: smaller, tight spacing */
+    .login-role-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        margin-bottom: 16px;
+    }
+
+    .login-role-icon svg { width: 20px; height: 20px; }
+
+    /* Title block: tight together */
     .login-heading {
-        font-size: 22px;
+        font-size: 19px;
+        letter-spacing: -0.02em;
+        margin-bottom: 2px;
     }
 
     .login-subheading {
-        margin-bottom: 28px;
+        font-size: 13px;
+        margin-top: 4px;
+        margin-bottom: 22px;
+        color: #9ca3af;
+        line-height: 1.4;
+    }
+
+    .login-error {
+        font-size: 12px;
+        margin-bottom: 16px;
+        padding: 10px 14px;
+        background: #fef2f2;
+        border-radius: 10px;
+        border: 1px solid rgba(239,68,68,0.1);
+    }
+
+    /* ── Inputs: boxed style for mobile ── */
+    .login-form {
+        gap: 14px;
+    }
+
+    .login-field {
+        position: relative;
+    }
+
+    .login-field label {
+        position: static;
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #6b7280;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        transform: none;
+        pointer-events: auto;
+    }
+
+    .login-field input {
+        width: 100%;
+        padding: 14px 16px;
+        font-size: 16px;
+        font-weight: 500;
+        color: #111827;
+        background: #f3f4f6;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 12px;
+        outline: none;
+        transition: border-color 0.2s, background 0.2s;
+    }
+
+    .login-field input::placeholder {
+        color: #c9cdd4;
+    }
+
+    .login-field input:focus {
+        background: #fff;
+        border-color: currentColor;
+    }
+
+    /* Hide the underline line on mobile */
+    .login-field-line { display: none; }
+
+    /* Float label override: keep static on mobile */
+    .login-field input:focus ~ label,
+    .login-field input:not(:placeholder-shown) ~ label {
+        position: static;
+        font-size: 12px;
+        transform: none;
+        top: auto;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    /* Role-specific focus colors */
+    .login-body--manager .login-field input:focus { border-color: #3b6cf5; }
+    .login-body--driver  .login-field input:focus { border-color: #10b981; }
+    .login-body--customer .login-field input:focus { border-color: #8b5cf6; }
+
+    /* ── Button: prominent ── */
+    .login-btn {
+        min-height: 52px;
+        font-size: 15px;
+        font-weight: 700;
+        border-radius: 14px;
+        margin-top: 8px;
+        letter-spacing: 0.01em;
+    }
+
+    .login-btn svg { width: 16px; height: 16px; }
+
+    /* Footer link below the card */
+    .login-footer {
+        margin-top: 16px;
+        padding-top: 0;
+        border-top: none;
+        text-align: center;
+    }
+
+    .login-footer a {
+        font-size: 12px;
+        color: #9ca3af;
     }
 }
 
+/* ── Small phones (< 400px) ── */
 @media (max-width: 400px) {
     .login-panel {
-        padding: 36px 20px 28px;
+        padding: 28px 20px 24px;
     }
+
+    .login-panel-heading { font-size: 19px; }
 
     .login-main {
-        padding: 28px 20px 36px;
+        padding: 0 16px 28px;
     }
 
-    .login-panel-heading {
-        font-size: 20px;
+    .login-form-area {
+        padding: 20px 16px 24px;
     }
+
+    .login-heading { font-size: 18px; }
+
+    .login-field input {
+        padding: 13px 14px;
+    }
+
+    .login-btn {
+        min-height: 50px;
+        font-size: 14px;
+    }
+}
+
+/* ── Very small (< 360px) ── */
+@media (max-width: 360px) {
+    .login-panel {
+        padding: 24px 16px 20px;
+    }
+
+    .login-panel-heading { font-size: 17px; }
+    .login-panel-sub { font-size: 11px; }
+
+    .login-main { padding: 0 12px 24px; }
+    .login-form-area { padding: 18px 14px 22px; border-radius: 14px; }
+    .login-heading { font-size: 17px; }
+    .login-field input { border-radius: 10px; }
+    .login-btn { border-radius: 12px; }
 }

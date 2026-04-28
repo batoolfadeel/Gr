@@ -33,30 +33,53 @@ def _weather_label(is_rainy, is_heavy):
 
 
 def _classify_risk(delay_diff):
-    """Risk classification matching the 10-run experiment evaluation."""
+    """
+    Risk classification. Hierarchy: Green (low) < Amber (medium) < Red (high).
+    Thresholds:
+        delay <= 0   -> On Time
+        delay <= 30  -> Green Level   (lowest risk)
+        delay <= 60  -> Amber Level   (medium risk)
+        delay > 60   -> Red Level  (highest risk)
+    """
     if delay_diff <= 0:
         return 'On Time'
     elif delay_diff <= 30:
-        return 'Low Risk'
+        return 'Green Level'
     elif delay_diff <= 60:
-        return 'Medium Risk'
+        return 'Amber Level'
     else:
-        return 'High Risk'
+        return 'Red Level'
 
 
-def _plan_logic(delay_diff, severity):
-    """Determine recommended plan based on delay and weather severity."""
-    if delay_diff < 50 and severity < 0.25:
-        return 'none', 'Clear and stable weather. Minor or no delay. Continue delivery normally.'
-    elif delay_diff < 200 or severity < 0.32:
-        return 'A', (
-            f'Moderate weather effect (+{delay_diff:.0f} min delay, severity {severity:.2f}). '
-            'Noticeable but manageable. Adjust route timing, prepare for slight delay.'
+def _derive_plan(risk_level, delay_diff, severity):
+    """
+    Plan is strictly 1:1 with risk level.
+
+    Rules:
+        On Time      -> No Plan
+        Green Level  -> Green Plan   (minor adjustment)
+        Amber Level  -> Amber Plan   (reroute, prepare for delay)
+        Red Level    -> Red Plan     (reschedule, urgent notification)
+    """
+    if risk_level == 'On Time':
+        return 'none', (
+            f'On Time (delay {delay_diff:.0f} min, severity {severity:.2f}). '
+            'Clear conditions, no plan change needed. Continue normally.'
         )
-    else:
-        return 'B', (
-            f'Severe weather or major delay (+{delay_diff:.0f} min, severity {severity:.2f}). '
-            'Stronger intervention needed. Reschedule, use safer route, or notify urgently.'
+    elif risk_level == 'Green Level':
+        return 'Green', (
+            f'Green Level (delay {delay_diff:.0f} min, severity {severity:.2f}). '
+            'Minor delay expected. Adjust route timing, allow buffer.'
+        )
+    elif risk_level == 'Amber Level':
+        return 'Amber', (
+            f'Amber Level (delay {delay_diff:.0f} min, severity {severity:.2f}). '
+            'Moderate delay. Prepare alternate route, notify customer of possible delay.'
+        )
+    else:  # Red Level
+        return 'Red', (
+            f'Red Level (delay {delay_diff:.0f} min, severity {severity:.2f}). '
+            'Significant delay expected. Reschedule delivery, use safer route, notify customer urgently.'
         )
 
 
@@ -108,8 +131,13 @@ def generate_shipments():
         severity = float(row.get('src_weather_severity', 0.1))
 
         delay_diff = max(0, actual_time - osrm_time)
-        rec_plan, rec_reason = _plan_logic(delay_diff, severity)
+
+        # Risk determines plan — strictly linked, no independent logic
         risk_level = _classify_risk(delay_diff)
+        rec_plan, rec_reason = _derive_plan(risk_level, delay_diff, severity)
+
+        # Plan is always set to match risk — no manual override
+        selected_plan = rec_plan
 
         # Real date from the dataset
         trip_id = row.get('trip_uuid', '')
@@ -125,13 +153,6 @@ def generate_shipments():
             status = 'delayed'
         else:
             status = 'pending'
-
-        if status == 'delivered':
-            selected_plan = rec_plan
-        elif status in ('in_transit', 'delayed'):
-            selected_plan = rec_plan if np.random.random() < 0.7 else None
-        else:
-            selected_plan = None
 
         driver_idx = i % len(DRIVERS)
         dow = int(row.get('cutoff_dow', 3))
@@ -204,8 +225,9 @@ def compute_dashboard_stats(shipments):
     delayed = [s for s in shipments if s['status'] == 'delayed']
     pending = [s for s in shipments if s['status'] == 'pending']
 
-    plan_a = [s for s in shipments if s['selected_plan'] == 'A']
-    plan_b = [s for s in shipments if s['selected_plan'] == 'B']
+    green_level = [s for s in shipments if s['selected_plan'] == 'Green']
+    red_level = [s for s in shipments if s['selected_plan'] == 'Red']
+    amber_level = [s for s in shipments if s['selected_plan'] == 'Amber']
     no_plan = [s for s in shipments if s['selected_plan'] == 'none' or s['recommended_plan'] == 'none']
 
     all_states = set()
@@ -214,9 +236,9 @@ def compute_dashboard_stats(shipments):
         all_states.add(s['destination_state'])
 
     on_time = [s for s in shipments if s['risk_level'] == 'On Time']
-    low_risk = [s for s in shipments if s['risk_level'] == 'Low Risk']
-    medium_risk = [s for s in shipments if s['risk_level'] == 'Medium Risk']
-    high_risk = [s for s in shipments if s['risk_level'] == 'High Risk']
+    green_risk = [s for s in shipments if s['risk_level'] == 'Green Level']
+    red_risk = [s for s in shipments if s['risk_level'] == 'Red Level']
+    amber_risk = [s for s in shipments if s['risk_level'] == 'Amber Level']
 
     return {
         'total': total,
@@ -224,13 +246,14 @@ def compute_dashboard_stats(shipments):
         'in_transit': len(in_transit),
         'delayed': len(delayed),
         'pending': len(pending),
-        'plan_a_count': len(plan_a),
-        'plan_b_count': len(plan_b),
+        'green_level_count': len(green_level),
+        'red_level_count': len(red_level),
+        'amber_level_count': len(amber_level),
         'no_plan_count': len(no_plan),
         'states_count': len(all_states),
         'active_count': len(in_transit) + len(delayed) + len(pending),
         'on_time': len(on_time),
-        'low_risk': len(low_risk),
-        'medium_risk': len(medium_risk),
-        'high_risk': len(high_risk),
+        'green_risk': len(green_risk),
+        'red_risk': len(red_risk),
+        'amber_risk': len(amber_risk),
     }
