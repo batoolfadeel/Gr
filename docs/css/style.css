@@ -985,49 +985,118 @@ input[type="date"]::-webkit-calendar-picker-indicator {
    Tabs (Manager Dashboard)
    ============================================ */
 
-.tabs {
+/* ========================================================
+   Left Sidebar (replaces the old top tabs)
+   ======================================================== */
+
+:root { --sidebar-w: 232px; --topbar-h: 56px; }
+
+.sidebar {
+    position: fixed;
+    top: var(--topbar-h);
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 18px 14px;
+    overflow-y: auto;
+    z-index: 40;
+    transition: transform 0.25s ease;
     display: flex;
-    gap: 2px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 3px;
-    margin-bottom: 24px;
+    flex-direction: column;
+    gap: 6px;
 }
 
+.sidebar-section-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px 8px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+/* Tabs are now stacked sidebar items */
 .tab {
-    flex: 1;
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 10px 16px;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
     font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 13.5px;
+    font-weight: 500;
     color: var(--text-muted);
     background: none;
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+}
+.tab svg { opacity: 0.55; transition: opacity 0.15s; flex-shrink: 0; }
+.tab span { flex: 1; }
+.tab:hover { color: var(--text-primary); background: var(--bg); }
+.tab:hover svg { opacity: 0.75; }
+.tab.active {
+    background: var(--accent-light, var(--bg));
+    color: var(--accent);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+.tab.active svg { opacity: 1; color: var(--accent); }
+
+/* Shift the page content over to make room for the sidebar */
+.has-sidebar .page { margin-left: var(--sidebar-w); }
+.has-sidebar .page-footer { margin-left: var(--sidebar-w); }
+
+/* Mobile toggle button — hidden on desktop */
+.sidebar-toggle {
+    display: none;
+    position: fixed;
+    top: 11px;
+    right: 14px;
+    z-index: 60;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
     cursor: pointer;
     transition: all 0.15s;
 }
+.sidebar-toggle:hover { background: var(--bg); }
 
-.tab svg { opacity: 0.5; transition: opacity 0.15s; }
-
-.tab:hover {
-    color: var(--text-primary);
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: var(--topbar-h) 0 0 0;
+    background: rgba(15, 23, 42, 0.4);
+    z-index: 39;
+    opacity: 0;
+    transition: opacity 0.25s ease;
 }
+.sidebar-backdrop.visible { opacity: 1; }
 
-.tab:hover svg { opacity: 0.7; }
-
-.tab.active {
-    background: var(--surface);
-    color: var(--text-primary);
-    box-shadow: var(--shadow-sm);
+/* Mobile / tablet — sidebar becomes a drawer */
+@media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); box-shadow: 0 8px 32px rgba(15,23,42,0.18); }
+    .has-sidebar .page,
+    .has-sidebar .page-footer { margin-left: 0; }
+    .sidebar-toggle { display: inline-flex; }
+    .sidebar-backdrop.visible { display: block; }
 }
-
-.tab.active svg { opacity: 1; color: var(--accent); }
 
 /* ============================================
    Section Groups (visual separation)
@@ -1978,10 +2047,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     .detail-row { grid-template-columns: 1fr; }
     .card-pair { grid-template-columns: 1fr; }
 
-    .tabs { flex-wrap: wrap; }
-    .tab svg { display: none; }
-    .tab { padding: 9px 12px; font-size: 12px; }
-
     .topbar-nav { gap: 0; }
     .topbar-link { padding: 6px 8px; font-size: 12px; }
     .topbar-user-name { display: none; }
@@ -2025,10 +2090,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     .section-group { padding: 14px; }
     .card-title { font-size: 12px; margin-bottom: 14px; padding-bottom: 10px; }
     .section-group-header { font-size: 11px; margin-bottom: 12px; }
-
-    /* Tabs: full width stacked */
-    .tabs { flex-direction: column; gap: 2px; }
-    .tab { padding: 12px 14px; font-size: 13px; min-height: 44px; justify-content: flex-start; }
 
     /* Page header */
     .page-header h1 { font-size: 18px; }
@@ -2139,5 +2200,4 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     .mc-val { font-size: 20px; }
     .result-value { font-size: 24px; }
     .page-header h1 { font-size: 16px; }
-    .tab { font-size: 12px; padding: 10px 12px; }
 }

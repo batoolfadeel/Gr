@@ -85,13 +85,49 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initTabs() {
+    const sidebar  = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    const toggle   = document.getElementById('sidebar-toggle');
+
+    function closeDrawer() {
+        if (!sidebar) return;
+        sidebar.classList.remove('open');
+        if (backdrop) {
+            backdrop.classList.remove('visible');
+            // Hide after the fade-out completes
+            setTimeout(() => { backdrop.style.display = 'none'; }, 250);
+        }
+    }
+    function openDrawer() {
+        if (!sidebar) return;
+        sidebar.classList.add('open');
+        if (backdrop) {
+            backdrop.style.display = 'block';
+            requestAnimationFrame(() => backdrop.classList.add('visible'));
+        }
+    }
+
+    /* Tab switch + close drawer on mobile after selection */
     document.querySelectorAll('.tab').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
             btn.classList.add('active');
             document.getElementById('tab-' + btn.dataset.tab).style.display = 'block';
+            // On mobile (drawer mode), close the sidebar after selecting
+            if (window.matchMedia('(max-width: 900px)').matches) closeDrawer();
         });
+    });
+
+    /* Hamburger toggle */
+    if (toggle) toggle.addEventListener('click', () => {
+        sidebar.classList.contains('open') ? closeDrawer() : openDrawer();
+    });
+    if (backdrop) backdrop.addEventListener('click', closeDrawer);
+
+    /* Close on Escape */
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && sidebar && sidebar.classList.contains('open')) closeDrawer();
     });
 }
 
@@ -206,17 +242,6 @@ function progressRing(containerId, value, total, color, label) {
 function renderDash1() {
     const s = DATA.stats;
 
-    document.getElementById('plan-kpis').innerHTML =
-        mc(I.noPlan, s.no_plan_count, 'No Plan', 'On Time delivery', '#64748b') +
-        mc(I.planA, s.green_level_count, 'Green Plan', 'Minor adjustment', '#10b981') +
-        mc(I.med, s.amber_level_count, 'Amber Plan', 'Reroute / buffer', '#d97706') +
-        mc(I.high, s.red_level_count, 'Red Plan', 'Reschedule / urgent', '#ef4444');
-
-    document.getElementById('risk-kpis').innerHTML =
-        mc(I.onTime, s.on_time, 'On Time', '\u2264 0 min delay', '#10b981') +
-        mc(I.low, s.green_risk, 'Green Level', '\u2264 30 min delay', '#10b981') +
-        mc(I.med, s.amber_risk, 'Amber Level', '\u2264 60 min delay', '#d97706') +
-        mc(I.high, s.red_risk, 'Red Level', '> 60 min delay', '#ef4444');
 
     // Weather table — paginated
     const weatherRows = DATA.weather_by_state.map(w => {
@@ -237,73 +262,37 @@ function renderDash1() {
     const compRows = DATA.shipments.map(s => {
         const planBadge = s.recommended_plan === 'Red' ? 'badge--red' : s.recommended_plan === 'Amber' ? 'badge--amber-solid' : s.recommended_plan === 'Green' ? 'badge--green' : 'badge--gray';
         const planLabel = s.recommended_plan === 'none' ? 'No Plan' : s.recommended_plan + ' Plan';
-        const riskBadge = s.risk_level === 'Red Level' ? 'badge--red' : s.risk_level === 'Amber Level' ? 'badge--amber-solid' : s.risk_level === 'Green Level' ? 'badge--green' : 'badge--green';
         return `<tr>
             <td><code>${s.tracking_id}</code></td>
             <td>${s.origin} \u2192 ${s.destination}</td>
             <td class="text-right mono">${s.ideal_time} min</td>
             <td class="text-right mono">${s.predicted_time} min</td>
             <td class="text-right mono" style="font-weight:600">${s.delay_diff > 0 ? '+' : ''}${s.delay_diff} min</td>
-            <td><span class="badge ${riskBadge}">${s.risk_level}</span></td>
             <td><span class="badge ${planBadge}">${planLabel}</span></td>
             <td style="font-size:12px;color:var(--text-secondary);max-width:220px">${s.recommended_reason}</td>
         </tr>`;
     });
     paginate('comparison-table', 'pg-comparison', compRows);
 
-    // Plan distribution donut
-    donutChart('chart-plan', [
-        { label: 'No Plan', value: s.no_plan_count, color: '#94a3b8' },
-        { label: 'Green Plan', value: s.green_level_count, color: '#10b981' },
-        { label: 'Amber Plan', value: s.amber_level_count, color: '#d97706' },
-        { label: 'Red Plan', value: s.red_level_count, color: '#ef4444' },
-    ], 'Total');
-
-    // Risk breakdown bars (low to high)
-    hBarChart('chart-risk', [
-        { label: 'On Time', value: s.on_time, color: '#10b981' },
-        { label: 'Green Level', value: s.green_risk, color: '#10b981' },
-        { label: 'Amber Level', value: s.amber_risk, color: '#d97706' },
-        { label: 'Red Level', value: s.red_risk, color: '#ef4444' },
+    // Weather Conditions horizontal bars — counts shipments by current weather along route
+    const weatherCounts = { 'Clear': 0, 'Light Rain': 0, 'Heavy Rain': 0 };
+    DATA.shipments.forEach(sh => {
+        const c = sh.weather && sh.weather.condition ? sh.weather.condition : 'Clear';
+        weatherCounts[c] = (weatherCounts[c] || 0) + 1;
+    });
+    hBarChart('chart-plan', [
+        { label: 'Clear',      value: weatherCounts['Clear'],      color: '#10b981' },
+        { label: 'Light Rain', value: weatherCounts['Light Rain'], color: '#d97706' },
+        { label: 'Heavy Rain', value: weatherCounts['Heavy Rain'], color: '#ef4444' },
     ]);
 
-    // Quick Insights (derived from existing data)
-    const rainyStates = DATA.weather_by_state.filter(w => w.condition !== 'Clear');
-    const redShipments = DATA.shipments.filter(s => s.risk_level === 'Red Level');
-    const delayedShipments = DATA.shipments.filter(s => s.status === 'delayed');
-    const avgDelay = DATA.shipments.length > 0
-        ? Math.round(DATA.shipments.reduce((a, b) => a + b.delay_diff, 0) / DATA.shipments.length)
-        : 0;
-    const needsPlan = DATA.shipments.filter(s => s.status !== 'delivered' && !s.selected_plan);
+    // Plan Distribution donut — counts of shipments by assigned plan
+    donutChart('chart-risk', [
+        { label: 'Green Plan', value: s.green_level_count, color: '#10b981' },
+        { label: 'Amber Plan', value: s.amber_level_count, color: '#d97706' },
+        { label: 'Red Plan',   value: s.red_level_count,   color: '#ef4444' },
+    ], 'Total');
 
-    document.getElementById('insights-content').innerHTML = `
-        <div class="insight-list">
-            <div class="insight-item">
-                <div class="insight-dot insight-dot--blue"></div>
-                <div class="insight-text">Average delay across all shipments: <strong>${avgDelay} min</strong></div>
-            </div>
-            <div class="insight-item">
-                <div class="insight-dot insight-dot--amber"></div>
-                <div class="insight-text">${rainyStates.length} of ${DATA.weather_by_state.length} states reporting rain conditions</div>
-            </div>
-            <div class="insight-item">
-                <div class="insight-dot insight-dot--red"></div>
-                <div class="insight-text">${redShipments.length} shipments classified as Red Level (&gt; 60 min delay)</div>
-            </div>
-            <div class="insight-item">
-                <div class="insight-dot insight-dot--amber"></div>
-                <div class="insight-text">${delayedShipments.length} shipments currently in delayed status</div>
-            </div>
-            <div class="insight-item">
-                <div class="insight-dot ${needsPlan.length > 0 ? 'insight-dot--red' : 'insight-dot--green'}"></div>
-                <div class="insight-text">${needsPlan.length > 0 ? needsPlan.length + ' shipments awaiting plan assignment' : 'All active shipments have assigned plans'}</div>
-            </div>
-            <div class="insight-item">
-                <div class="insight-dot insight-dot--green"></div>
-                <div class="insight-text">${s.delivered} of ${s.total} shipments successfully delivered (${Math.round(s.delivered / s.total * 100)}%)</div>
-            </div>
-        </div>
-    `;
 }
 
 /* ── Dashboard 2 ── */
@@ -342,13 +331,13 @@ function renderDash2() {
     });
     paginate('movement-table', 'pg-movement', moveRows);
 
-    // Status donut
-    donutChart('chart-status', [
-        { label: 'Delivered', value: st.delivered, color: '#10b981' },
+    // Shipment status — horizontal bars (different chart type from the Plan donut on tab 1)
+    hBarChart('chart-status', [
+        { label: 'Delivered',  value: st.delivered,  color: '#10b981' },
         { label: 'In Transit', value: st.in_transit, color: '#3b6cf5' },
-        { label: 'Delayed', value: st.delayed, color: '#ef4444' },
-        { label: 'Pending', value: st.pending, color: '#94a3b8' },
-    ], 'Shipments');
+        { label: 'Delayed',    value: st.delayed,    color: '#ef4444' },
+        { label: 'Pending',    value: st.pending,    color: '#94a3b8' },
+    ]);
 
     // Delivery progress ring
     progressRing('chart-delivery', st.delivered, st.total, '#10b981', 'Delivered');
