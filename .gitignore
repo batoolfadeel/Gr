@@ -15,3 +15,8 @@ model/saved/model.pkl
 
 # Misc
 code .txt
+
+# Personal files (keep out of public repo)
+*.pages
+System_Report*.txt
+frontend/

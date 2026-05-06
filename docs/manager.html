@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="topbar"></div>
+    <main class="page">
+        <div class="layout layout--full">
+            <div class="page-header">
+                <div class="page-header-text">
+                    <h1>Operations Dashboard</h1>
+                    <p>Weather monitoring, plan assignment, and shipment management</p>
+                </div>
+                <div class="page-header-badge">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                    Manager View
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" data-tab="dash1">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+                    Weather &amp; Plans
+                </button>
+                <button class="tab" data-tab="dash2">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                    Shipment Operations
+                </button>
+                <button class="tab" data-tab="assign">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    Plan Details
+                </button>
+            </div>
+
+            <div id="mgr-loading" class="dash-loading"><span class="spinner"></span> Loading...</div>
+
+            <div id="tab-dash1" class="tab-content" style="display:none;">
+                <div class="split-row">
+                    <div class="split-col">
+                        <div class="section-group">
+                            <div class="section-group-header">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                Plans Overview
+                            </div>
+                            <div class="metric-grid metric-grid--2" id="plan-kpis"></div>
+                        </div>
+                    </div>
+                    <div class="split-col">
+                        <div class="section-group">
+                            <div class="section-group-header">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+                                Risk Classification
+                            </div>
+                            <div class="metric-grid metric-grid--2" id="risk-kpis"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="split-row">
+                    <div class="split-col">
+                        <div class="section-group">
+                            <div class="section-group-header">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                                Plan Distribution
+                            </div>
+                            <div id="chart-plan" class="chart-area"></div>
+                        </div>
+                    </div>
+                    <div class="split-col">
+                        <div class="section-group">
+                            <div class="section-group-header">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+                                Risk Breakdown
+                            </div>
+                            <div id="chart-risk" class="chart-area"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="split-row">
+                    <div class="split-col">
+                        <div class="card split-card">
+                            <div class="card-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+                                Weather Overview by State
+                            </div>
+                            <div class="table-wrap">
+                                <table class="data-table data-table--striped" id="weather-table">
+                                    <thead><tr><th>State</th><th>Condition</th><th class="text-right">Temp</th><th class="text-right">Rain</th><th class="text-right">Wind</th><th>Severity</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                            <div class="pg" id="pg-weather"></div>
+                        </div>
+                    </div>
+                    <div class="split-col">
+                        <div class="section-group" id="quick-insights">
+                            <div class="section-group-header">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                Quick Insights
+                            </div>
+                            <div id="insights-content"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        Ideal Time vs Actual Time &mdash; Plan Recommendations
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table data-table--striped" id="comparison-table">
+                            <thead><tr><th>Tracking</th><th>Route</th><th class="text-right">Ideal</th><th class="text-right">Actual</th><th class="text-right">Diff</th><th>Risk</th><th>Plan</th><th>Reason</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="pg" id="pg-comparison"></div>
+                </div>
+            </div>
+
+            <div id="tab-dash2" class="tab-content" style="display:none;">
+                <div class="split-row">
+                    <div class="split-col">
+                        <div class="section-group">
+                            <div class="section-group-header">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+                                Operations Summary
+                            </div>
+                            <div class="metric-grid metric-grid--2" id="ops-kpis"></div>
+                        </div>
+                    </div>
+                    <div class="split-col">
+                        <div class="section-group">
+                            <div class="section-group-header">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                Status Breakdown
+                            </div>
+                            <div class="metric-grid metric-grid--2" id="status-grid"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="split-row">
+                    <div class="split-col">
+                        <div class="section-group">
+                            <div class="section-group-header">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                                Shipment Status
+                            </div>
+                            <div id="chart-status" class="chart-area"></div>
+                        </div>
+                    </div>
+                    <div class="split-col">
+                        <div class="section-group">
+                            <div class="section-group-header">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+                                Delivery Progress
+                            </div>
+                            <div id="chart-delivery" class="chart-area"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+                        Shipment Movement
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table data-table--striped" id="movement-table">
+                            <thead><tr><th>Tracking</th><th>From</th><th>To</th><th class="text-right">Distance</th><th class="text-right">Time</th><th>Status</th><th>Driver</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="pg" id="pg-movement"></div>
+                </div>
+            </div>
+
+            <div id="tab-assign" class="tab-content" style="display:none;">
+                <div class="card">
+                    <div class="card-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        Shipment Plan Details
+                    </div>
+                    <p class="card-note" style="margin-top:0;margin-bottom:16px;border-top:none;padding-top:0;">Plans are automatically assigned based on risk level. Risk &rarr; Plan mapping is strict and cannot be overridden.</p>
+                    <div class="table-wrap">
+                        <table class="data-table data-table--striped" id="assign-table">
+                            <thead><tr><th>Tracking</th><th>Route</th><th>Weather</th><th class="text-right">Delay</th><th>Risk Level</th><th>Assigned Plan</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="pg" id="pg-assign"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer class="page-footer"><p>Manager Portal &middot; Group 3 &middot; Graduation Project</p></footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/topbar.js"></script>
+    <script>renderTopbar('manager', 'manager.html');</script>
+    <script src="js/predict.js"></script>
+    <script src="js/manager.js"></script>
+</body>
+</html>

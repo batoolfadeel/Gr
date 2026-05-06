@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body class="login-body" id="login-body">
+
+    <aside class="login-panel">
+        <div class="login-panel-content">
+            <div class="login-panel-logo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                <span>Delhivery</span>
+            </div>
+            <h2 class="login-panel-heading" id="panel-heading"></h2>
+            <p class="login-panel-sub" id="panel-sub"></p>
+        </div>
+        <div class="login-panel-footer">University Graduation Project &middot; Group 3</div>
+        <div class="orb orb--1"></div>
+        <div class="orb orb--2"></div>
+    </aside>
+
+    <main class="login-main">
+        <a href="index.html" class="login-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Role selection
+        </a>
+
+        <div class="login-form-area">
+            <div class="login-role-icon" id="role-icon"></div>
+            <h1 class="login-heading" id="login-heading"></h1>
+            <p class="login-subheading" id="login-subheading"></p>
+
+            <div id="login-error" class="login-error" role="alert" style="display:none;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                <span id="login-error-text"></span>
+            </div>
+
+            <form id="login-form" class="login-form" novalidate>
+                <div class="login-field">
+                    <input type="text" id="username" name="username" placeholder=" " required autofocus autocomplete="username">
+                    <label for="username">Username</label>
+                    <div class="login-field-line"></div>
+                </div>
+                <div class="login-field">
+                    <input type="password" id="password" name="password" placeholder=" " required autocomplete="current-password">
+                    <label for="password">Password</label>
+                    <div class="login-field-line"></div>
+                </div>
+                <button type="submit" class="login-btn" id="login-btn">
+                    <span>Sign In</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+    /* Render role-specific copy */
+    const role = AUTH.queryRole();
+    if (role === 'customer') { window.location.href = 'customer.html'; }
+    if (role !== 'manager' && role !== 'driver') { window.location.href = 'index.html'; }
+
+    document.title = 'Sign in · ' + role.charAt(0).toUpperCase() + role.slice(1);
+    document.body.classList.add('login-body--' + role);
+
+    const ICONS = {
+        manager: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
+        driver:  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>',
+    };
+    const HEADINGS = {
+        manager: 'Command your<br>logistics operations',
+        driver:  'Your deliveries,<br>one route at a time',
+    };
+    const SUBS = {
+        manager: 'Weather-aware dashboards, plan assignment, and AI-powered predictions.',
+        driver:  'Clear instructions, assigned plans, and weather-safe routes.',
+    };
+    const FORM_HEADINGS = {
+        manager: 'Sign in to Manager',
+        driver:  'Sign in to Driver',
+    };
+    const FORM_SUBS = {
+        manager: 'Access operations dashboard and plan management',
+        driver:  'View your assigned shipments and instructions',
+    };
+
+    document.getElementById('panel-heading').innerHTML = HEADINGS[role];
+    document.getElementById('panel-sub').textContent = SUBS[role];
+    document.getElementById('role-icon').classList.add('login-role-icon--' + role);
+    document.getElementById('role-icon').innerHTML = ICONS[role];
+    document.getElementById('login-heading').textContent = FORM_HEADINGS[role];
+    document.getElementById('login-subheading').textContent = FORM_SUBS[role];
+    document.getElementById('login-btn').classList.add('login-btn--' + role);
+
+    /* Login form handler */
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const u = document.getElementById('username').value.trim();
+        const p = document.getElementById('password').value;
+        const result = AUTH.login(u, p, role);
+        if (!result.ok) {
+            document.getElementById('login-error').style.display = 'flex';
+            document.getElementById('login-error-text').textContent = result.error;
+            return;
+        }
+        window.location.href = role + '.html';
+    });
+    </script>
+</body>
+</html>

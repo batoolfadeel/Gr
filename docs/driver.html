@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Deliveries</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="topbar"></div>
+    <main class="page">
+        <div class="layout">
+            <div class="page-header">
+                <div class="page-header-text">
+                    <h1>My Deliveries</h1>
+                    <p>Active shipments assigned to you with route and weather instructions</p>
+                </div>
+                <div class="page-header-badge" style="background:var(--green-light);color:var(--green);border-color:rgba(16,185,129,0.12);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                    Driver View
+                </div>
+            </div>
+
+            <div id="driver-loading" class="dash-loading"><span class="spinner"></span> Loading tasks...</div>
+
+            <div id="driver-empty" style="display:none;text-align:center;padding:48px 20px;color:var(--text-muted);font-size:14px;">
+                No active shipments assigned.
+            </div>
+
+            <div id="driver-tasks"></div>
+            <div class="driver-pg" id="driver-pg"></div>
+        </div>
+    </main>
+    <footer class="page-footer"><p>Driver Portal &middot; Group 3 &middot; Graduation Project</p></footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/topbar.js"></script>
+    <script>renderTopbar('driver', 'driver.html');</script>
+    <script src="js/predict.js"></script>
+    <script src="js/driver.js"></script>
+</body>
+</html>
